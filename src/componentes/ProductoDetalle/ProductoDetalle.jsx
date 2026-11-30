@@ -1,8 +1,10 @@
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useCart } from "../../context/CartContext";
 import styles from "./ProductoDetalle.module.css";
-import { Link } from "react-router-dom";
+
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../../firebase/config";
 
 function ProductoDetalle() {
   const { id } = useParams();
@@ -11,15 +13,14 @@ function ProductoDetalle() {
   const { addToCart } = useCart();
   const [agregado, setAgregado] = useState(false);
   useEffect(() => {
-    fetch("/data/productos.json")
-      .then((respuesta) => respuesta.json())
-      .then((datos) => {
-        const encontrado = datos.find((p) => p.id === Number(id));
-        setProducto(encontrado);
+    const productoRef = doc(db, "productos", id);
+
+    getDoc(productoRef)
+      .then((respuesta) => {
+        setProducto({ ...respuesta.data(), id: respuesta.id });
       })
       .catch((error) => console.error(error));
   }, [id]);
-
   const incrementar = () => {
     setCantidad(cantidad + 1);
   };

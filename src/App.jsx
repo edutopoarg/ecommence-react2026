@@ -9,6 +9,7 @@ import ProductoDetalle from "./componentes/ProductoDetalle/ProductoDetalle";
 import Cart from "./componentes/Cart/Cart";
 import Inicio from "./componentes/Inicio/Inicio";
 import Contacto from "./componentes/Contacto/Contacto";
+import ProductosFirebase from "./componentes/ProductosFirebase/ProductosFirebase";
 
 function App() {
   return (
@@ -22,8 +23,10 @@ function App() {
         <Route path="/producto/:id" element={<ProductoDetalle />} />
         <Route path="/admin" element={<FormularioContainer />} />
         <Route path="/carrito" element={<Cart />} />
-        <Route path="*" element={<h2>Página en construcción</h2>} />
+
         <Route path="/contacto" element={<Contacto />} />
+        <Route path="/firebase" element={<ProductosFirebase />} />
+        <Route path="*" element={<h2>Página en construcción</h2>} />
       </Route>
     </Routes>
   );
