@@ -41,6 +41,21 @@ function FormularioProducto({
           onChange={manejarCambio}
         />
       </div>
+      <div>
+  <label htmlFor="categoria">Categoría:</label>
+  <select
+    id="categoria"
+    name="categoria"
+    value={datosForm.categoria}
+    onChange={manejarCambio}
+  >
+    <option value="">Elegir una categoría</option>
+    <option value="Semillas">Semillas</option>
+    <option value="Macetas">Macetas</option>
+    <option value="Sustratos y abonos">Sustratos y abonos</option>
+    <option value="Herramientas">Herramientas</option>
+  </select>
+</div>
 
       <div>
         <label>Imagen:</label>

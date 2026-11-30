@@ -1,11 +1,14 @@
 import { useState } from "react";
 import FormularioProducto from "../FormularioProducto/FormularioProducto";
+import { collection, addDoc } from "firebase/firestore";
+import { db } from "../../firebase/config";
 
 function FormularioContainer() {
   const [datosForm, setDatosForm] = useState({
     nombre: "",
     precio: "",
     stock: "",
+    categoria: "",
   });
 
   const [imagenFile, setImagenFile] = useState(null);
@@ -37,7 +40,7 @@ function FormularioContainer() {
     const formData = new FormData();
     formData.append("image", imagenFile);
 
-    try {
+       try {
       console.log("Subiendo imagen a Imgbb...");
 
       const respuestaImgbb = await fetch(
@@ -54,14 +57,23 @@ function FormularioContainer() {
         console.log("Imagen subida con éxito. URL:", datosImgbb.data.url);
 
         const productoCompleto = {
-          id: Date.now(),
           ...datosForm,
           precio: Number(datosForm.precio),
           stock: Number(datosForm.stock),
-          urlImagen: datosImgbb.data.url,
+          imagen: datosImgbb.data.url,
         };
 
-        console.log("Producto completo:", productoCompleto);
+        const productosRef = collection(db, "productos");
+        await addDoc(productosRef, productoCompleto);
+
+        alert("Producto agregado correctamente");
+        setDatosForm({
+          nombre: "",
+          precio: "",
+          stock: "",
+          categoria: "",
+        });
+        setImagenFile(null);
       } else {
         throw new Error("La subida de la imagen falló.");
       }
@@ -70,8 +82,7 @@ function FormularioContainer() {
       alert("Hubo un error al subir la imagen. Intentá de nuevo.");
     } finally {
       setCargando(false);
-    }
-  };
+    }};
 
   return (
     <FormularioProducto
