@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import FormularioProducto from "../FormularioProducto/FormularioProducto";
-import { collection, addDoc } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc } from "firebase/firestore";
 import { db } from "../../firebase/config";
 
-function FormularioContainer({ onProductoAgregado }) {
+function FormularioContainer({
+  productoAEditar,
+  onProductoAgregado,
+  onProductoActualizado,
+  onCancelarEdicion,
+}) {
   const [datosForm, setDatosForm] = useState({
     nombre: "",
     precio: "",
@@ -12,11 +17,31 @@ function FormularioContainer({ onProductoAgregado }) {
   });
 
   const [imagenFile, setImagenFile] = useState(null);
+  const [cargando, setCargando] = useState(false);
+  const [errores, setErrores] = useState({});
+
   const manejarCambioImagen = (evento) => {
     setImagenFile(evento.target.files[0]);
   };
 
-  const [cargando, setCargando] = useState(false);
+  useEffect(() => {
+    if (productoAEditar) {
+      setDatosForm({
+        nombre: productoAEditar.nombre,
+        precio: productoAEditar.precio,
+        stock: productoAEditar.stock,
+        categoria: productoAEditar.categoria,
+      });
+    } else {
+      setDatosForm({
+        nombre: "",
+        precio: "",
+        stock: "",
+        categoria: "",
+      });
+    }
+    setErrores({});
+  }, [productoAEditar]);
 
   const manejarCambio = (evento) => {
     const { name, value } = evento.target;
@@ -25,50 +50,95 @@ function FormularioContainer({ onProductoAgregado }) {
       [name]: value,
     });
   };
+
+  const validar = () => {
+    const nuevosErrores = {};
+
+    if (datosForm.nombre.trim() === "") {
+      nuevosErrores.nombre = "El nombre no puede estar vacío";
+    }
+
+    if (datosForm.categoria === "") {
+      nuevosErrores.categoria = "Elegí una categoría";
+    }
+
+    if (datosForm.precio === "" || Number(datosForm.precio) <= 0) {
+      nuevosErrores.precio = "El precio tiene que ser mayor a cero";
+    }
+
+    if (datosForm.stock === "" || Number(datosForm.stock) < 0) {
+      nuevosErrores.stock = "El stock no puede ser negativo";
+    }
+
+    if (!imagenFile && !productoAEditar) {
+      nuevosErrores.imagen = "Elegí una imagen para el producto";
+    }
+
+    return nuevosErrores;
+  };
+
   const manejarEnvio = async (evento) => {
     evento.preventDefault();
 
-    if (!imagenFile) {
-      alert("Por favor, seleccioná una imagen para el producto.");
+    const nuevosErrores = validar();
+    setErrores(nuevosErrores);
+
+    if (Object.keys(nuevosErrores).length > 0) {
       return;
     }
 
     setCargando(true);
 
-    const apiKey = import.meta.env.VITE_IMGBB_KEY; // ← poné la tuya acá
+    let urlImagen = productoAEditar ? productoAEditar.imagen : null;
 
-    const formData = new FormData();
-    formData.append("image", imagenFile);
+    try {
+      if (imagenFile) {
+        console.log("Subiendo imagen a Imgbb...");
 
-       try {
-      console.log("Subiendo imagen a Imgbb...");
+        const apiKey = import.meta.env.VITE_IMGBB_KEY;
+        const formData = new FormData();
+        formData.append("image", imagenFile);
 
-      const respuestaImgbb = await fetch(
-        `https://api.imgbb.com/1/upload?key=${apiKey}`,
-        {
-          method: "POST",
-          body: formData,
-        },
-      );
+        const respuestaImgbb = await fetch(
+          `https://api.imgbb.com/1/upload?key=${apiKey}`,
+          {
+            method: "POST",
+            body: formData,
+          },
+        );
 
-      const datosImgbb = await respuestaImgbb.json();
+        const datosImgbb = await respuestaImgbb.json();
 
-      if (datosImgbb.success) {
-        console.log("Imagen subida con éxito. URL:", datosImgbb.data.url);
+        if (datosImgbb.success) {
+          urlImagen = datosImgbb.data.url;
+        } else {
+          throw new Error("La subida de la imagen falló.");
+        }
+      }
 
-        const productoCompleto = {
-          ...datosForm,
-          precio: Number(datosForm.precio),
-          stock: Number(datosForm.stock),
-          imagen: datosImgbb.data.url,
-        };
+      const productoFinal = {
+        ...datosForm,
+        precio: Number(datosForm.precio),
+        stock: Number(datosForm.stock),
+        imagen: urlImagen,
+      };
 
+      if (productoAEditar) {
+        const productoRef = doc(db, "productos", productoAEditar.id);
+        await updateDoc(productoRef, productoFinal);
+
+        onProductoActualizado({
+          ...productoFinal,
+          id: productoAEditar.id,
+        });
+
+        alert("Producto actualizado correctamente");
+      } else {
         const productosRef = collection(db, "productos");
-        const docRef = await addDoc(productosRef, productoCompleto);
+        const docRef = await addDoc(productosRef, productoFinal);
 
-        // Llamar a la función pasada como prop para actualizar la lista de productos
         onProductoAgregado({
-          ...productoCompleto,
+          ...productoFinal,
           id: docRef.id,
         });
 
@@ -79,16 +149,17 @@ function FormularioContainer({ onProductoAgregado }) {
           stock: "",
           categoria: "",
         });
-        setImagenFile(null);
-      } else {
-        throw new Error("La subida de la imagen falló.");
       }
+
+      setImagenFile(null);
+      setErrores({});
     } catch (error) {
       console.error("Error en el proceso de envío:", error);
-      alert("Hubo un error al subir la imagen. Intentá de nuevo.");
+      alert("Hubo un error al guardar el producto. Intentá de nuevo.");
     } finally {
       setCargando(false);
-    }};
+    }
+  };
 
   return (
     <FormularioProducto
@@ -97,6 +168,9 @@ function FormularioContainer({ onProductoAgregado }) {
       manejarEnvio={manejarEnvio}
       manejarCambioImagen={manejarCambioImagen}
       cargando={cargando}
+      errores={errores}
+      productoAEditar={productoAEditar}
+      onCancelarEdicion={onCancelarEdicion}
     />
   );
 }

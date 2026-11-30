@@ -6,6 +6,7 @@ import FormularioContainer from "../FormularioContainer/FormularioContainer";
 
 function Gestion() {
   const [productos, setProductos] = useState([]);
+  const [productoAEditar, setProductoAEditar] = useState(null);
 
   useEffect(() => {
     const productosRef = collection(db, "productos");
@@ -34,20 +35,48 @@ function Gestion() {
       }
     }
   };
-  const agregarProductoALista = (nuevoProducto) => {
-  setProductos((prevProductos) => [...prevProductos, nuevoProducto]);
-};
 
+  const agregarProductoALista = (nuevoProducto) => {
+    setProductos((prevProductos) => [...prevProductos, nuevoProducto]);
+  };
+
+  const editarProducto = (producto) => {
+    setProductoAEditar(producto);
+  };
+
+  // a) Reemplaza el producto editado en la lista y sale del modo edición
+  const actualizarProductoEnLista = (productoActualizado) => {
+    setProductos((prev) =>
+      prev.map((p) => (p.id === productoActualizado.id ? productoActualizado : p))
+    );
+    setProductoAEditar(null);
+  };
+
+  // b) Sale del modo edición sin guardar cambios
+  const cancelarEdicion = () => {
+    setProductoAEditar(null);
+  };
 
   return (
     <div>
       <h2>Gestión de productos</h2>
-      <FormularioContainer onProductoAgregado={agregarProductoALista} />
+
+      {/* c) Un dato que baja y tres funciones que suben */}
+      <FormularioContainer
+        productoAEditar={productoAEditar}
+        onProductoAgregado={agregarProductoALista}
+        onProductoActualizado={actualizarProductoEnLista}
+        onCancelarEdicion={cancelarEdicion}
+      />
+
       <h3>Lista de productos:</h3>
       <ul>
         {productos.map((producto) => (
           <li key={producto.id}>
             {producto.nombre} - ${producto.precio}{" "}
+            <button onClick={() => editarProducto(producto)}>
+              Editar
+            </button>{" "}
             <button onClick={() => eliminarProducto(producto.id)}>
               Eliminar
             </button>
