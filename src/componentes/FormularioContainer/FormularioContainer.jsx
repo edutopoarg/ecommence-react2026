@@ -3,7 +3,7 @@ import FormularioProducto from "../FormularioProducto/FormularioProducto";
 import { collection, addDoc } from "firebase/firestore";
 import { db } from "../../firebase/config";
 
-function FormularioContainer() {
+function FormularioContainer({ onProductoAgregado }) {
   const [datosForm, setDatosForm] = useState({
     nombre: "",
     precio: "",
@@ -64,7 +64,13 @@ function FormularioContainer() {
         };
 
         const productosRef = collection(db, "productos");
-        await addDoc(productosRef, productoCompleto);
+        const docRef = await addDoc(productosRef, productoCompleto);
+
+        // Llamar a la función pasada como prop para actualizar la lista de productos
+        onProductoAgregado({
+          ...productoCompleto,
+          id: docRef.id,
+        });
 
         alert("Producto agregado correctamente");
         setDatosForm({

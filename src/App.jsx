@@ -3,7 +3,7 @@ import Layout from "./componentes/layout/Layout";
 import { Routes, Route } from "react-router-dom";
 
 import ItemListContainer from "./componentes/ItemListContainer/ItemListContainer";
-import FormularioContainer from "./componentes/FormularioContainer/FormularioContainer";
+import Gestion from "./componentes/Gestion/Gestion";
 import ProductoDetalle from "./componentes/ProductoDetalle/ProductoDetalle";
 
 import Cart from "./componentes/Cart/Cart";
@@ -20,7 +20,7 @@ function App() {
           element={<ItemListContainer mensaje="Nuestros productos" />}
         />
         <Route path="/producto/:id" element={<ProductoDetalle />} />
-        <Route path="/admin" element={<FormularioContainer />} />
+        <Route path="/admin" element={<Gestion />} />
         <Route path="/carrito" element={<Cart />} />
 
         <Route path="/contacto" element={<Contacto />} />
