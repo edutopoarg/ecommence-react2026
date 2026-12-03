@@ -40,3 +40,14 @@
 .nav a:hover {
   border-bottom-color: var(--color-acento);
 }
+
+.nav .perfil {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 20px;
+  padding: 4px 14px;
+}
+
+.nav .perfil:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--color-acento);
+}
