@@ -1,8 +1,8 @@
-// src/componentes/Gestion/Gestion.jsx
 import { useState, useEffect } from "react";
 import { collection, getDocs, doc, deleteDoc } from "firebase/firestore";
 import { db } from "../../firebase/config";
 import FormularioContainer from "../FormularioContainer/FormularioContainer";
+import styles from "./Gestion.module.css";
 
 function Gestion() {
   const [productos, setProductos] = useState([]);
@@ -23,7 +23,9 @@ function Gestion() {
   }, []);
 
   const eliminarProducto = async (id) => {
-    const confirmado = window.confirm("¿Seguro que querés eliminar este producto?");
+    const confirmado = window.confirm(
+      "¿Seguro que querés eliminar este producto?",
+    );
 
     if (confirmado) {
       try {
@@ -42,47 +44,88 @@ function Gestion() {
 
   const editarProducto = (producto) => {
     setProductoAEditar(producto);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // a) Reemplaza el producto editado en la lista y sale del modo edición
   const actualizarProductoEnLista = (productoActualizado) => {
     setProductos((prev) =>
-      prev.map((p) => (p.id === productoActualizado.id ? productoActualizado : p))
+      prev.map((p) =>
+        p.id === productoActualizado.id ? productoActualizado : p,
+      ),
     );
     setProductoAEditar(null);
   };
 
-  // b) Sale del modo edición sin guardar cambios
   const cancelarEdicion = () => {
     setProductoAEditar(null);
   };
 
   return (
-    <div>
-      <h2>Gestión de productos</h2>
+    <div className={styles.panel}>
+      <h2 className={styles.titulo}>Gestión de productos</h2>
 
-      {/* c) Un dato que baja y tres funciones que suben */}
-      <FormularioContainer
-        productoAEditar={productoAEditar}
-        onProductoAgregado={agregarProductoALista}
-        onProductoActualizado={actualizarProductoEnLista}
-        onCancelarEdicion={cancelarEdicion}
-      />
+      <div className={styles.columnas}>
+        <div>
+          <FormularioContainer
+            productoAEditar={productoAEditar}
+            onProductoAgregado={agregarProductoALista}
+            onProductoActualizado={actualizarProductoEnLista}
+            onCancelarEdicion={cancelarEdicion}
+          />
+        </div>
 
-      <h3>Lista de productos:</h3>
-      <ul>
-        {productos.map((producto) => (
-          <li key={producto.id}>
-            {producto.nombre} - ${producto.precio}{" "}
-            <button onClick={() => editarProducto(producto)}>
-              Editar
-            </button>{" "}
-            <button onClick={() => eliminarProducto(producto.id)}>
-              Eliminar
-            </button>
-          </li>
-        ))}
-      </ul>
+        <div>
+          <div className={styles.encabezadoLista}>
+            <h3>Productos cargados</h3>
+            <span className={styles.contador}>{productos.length}</span>
+          </div>
+
+          {productos.length === 0 ? (
+            <p className={styles.vacio}>Todavía no hay productos cargados.</p>
+          ) : (
+            <ul className={styles.lista}>
+              {productos.map((producto) => (
+                <li
+                  key={producto.id}
+                  className={`${styles.item} ${
+                    productoAEditar?.id === producto.id ? styles.editando : ""
+                  }`}
+                >
+                  <img
+                    src={producto.imagen}
+                    alt={producto.nombre}
+                    className={styles.miniatura}
+                  />
+
+                  <div className={styles.datos}>
+                    <p className={styles.nombre}>{producto.nombre}</p>
+                    <p className={styles.meta}>
+                      {producto.categoria} · stock {producto.stock}
+                    </p>
+                  </div>
+
+                  <span className={styles.precio}>${producto.precio}</span>
+
+                  <div className={styles.acciones}>
+                    <button
+                      className={styles.editar}
+                      onClick={() => editarProducto(producto)}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      className={styles.eliminar}
+                      onClick={() => eliminarProducto(producto.id)}
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-const estiloError = { color: "#c0392b", fontSize: "0.85em", margin: "2px 0 0 0" };
+import styles from "./FormularioProducto.module.css";
 
 function FormularioProducto({
   datosForm,
@@ -11,11 +11,11 @@ function FormularioProducto({
   onCancelarEdicion,
 }) {
   return (
-    <form onSubmit={manejarEnvio}>
+    <form onSubmit={manejarEnvio} className={styles.formulario}>
       <h3>{productoAEditar ? "Editar producto" : "Agregar nuevo producto"}</h3>
 
-      <div>
-        <label>Nombre del producto:</label>
+      <div className={styles.campo}>
+        <label>Nombre del producto</label>
         <input
           type="text"
           placeholder="Ej: Semillas de albahaca"
@@ -23,11 +23,11 @@ function FormularioProducto({
           value={datosForm.nombre}
           onChange={manejarCambio}
         />
-        {errores.nombre && <p style={estiloError}>{errores.nombre}</p>}
+        {errores.nombre && <p className={styles.error}>{errores.nombre}</p>}
       </div>
 
-      <div>
-        <label>Precio:</label>
+      <div className={styles.campo}>
+        <label>Precio</label>
         <input
           type="number"
           placeholder="Ej: 1200"
@@ -35,11 +35,11 @@ function FormularioProducto({
           value={datosForm.precio}
           onChange={manejarCambio}
         />
-        {errores.precio && <p style={estiloError}>{errores.precio}</p>}
+        {errores.precio && <p className={styles.error}>{errores.precio}</p>}
       </div>
 
-      <div>
-        <label>Stock:</label>
+      <div className={styles.campo}>
+        <label>Stock</label>
         <input
           type="number"
           placeholder="Ej: 15"
@@ -47,11 +47,11 @@ function FormularioProducto({
           value={datosForm.stock}
           onChange={manejarCambio}
         />
-        {errores.stock && <p style={estiloError}>{errores.stock}</p>}
+        {errores.stock && <p className={styles.error}>{errores.stock}</p>}
       </div>
 
-      <div>
-        <label htmlFor="categoria">Categoría:</label>
+      <div className={styles.campo}>
+        <label htmlFor="categoria">Categoría</label>
         <select
           id="categoria"
           name="categoria"
@@ -64,18 +64,47 @@ function FormularioProducto({
           <option value="Sustratos y abonos">Sustratos y abonos</option>
           <option value="Herramientas">Herramientas</option>
         </select>
-        {errores.categoria && <p style={estiloError}>{errores.categoria}</p>}
+        {errores.categoria && (
+          <p className={styles.error}>{errores.categoria}</p>
+        )}
       </div>
 
-      <div>
-        <label>Imagen:</label>
+      <div className={styles.campo}>
+        <label>Imagen</label>
         <input type="file" accept="image/*" onChange={manejarCambioImagen} />
-        {errores.imagen && <p style={estiloError}>{errores.imagen}</p>}
+        {errores.imagen && <p className={styles.error}>{errores.imagen}</p>}
+
+        {productoAEditar && (
+          <div className={styles.previa}>
+            <img src={productoAEditar.imagen} alt="Imagen actual" />
+            <p>
+              Imagen actual.
+              <br />
+              Subí una nueva solo si querés reemplazarla.
+            </p>
+          </div>
+        )}
       </div>
 
-      <button type="submit" disabled={cargando}>
-        {cargando ? "Subiendo..." : "Guardar producto"}
-      </button>
+      <div className={styles.botones}>
+        <button type="submit" className={styles.guardar} disabled={cargando}>
+          {cargando
+            ? "Guardando..."
+            : productoAEditar
+              ? "Actualizar"
+              : "Guardar producto"}
+        </button>
+
+        {productoAEditar && (
+          <button
+            type="button"
+            className={styles.cancelar}
+            onClick={onCancelarEdicion}
+          >
+            Cancelar
+          </button>
+        )}
+      </div>
     </form>
   );
 }
