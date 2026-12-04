@@ -7,7 +7,7 @@
   --color-texto: #333333;
   --color-borde: #d9e2da;
 
-   --fuente-titulos: 'Quicksand', sans-serif;
+  --fuente-titulos: 'Quicksand', sans-serif;
   --fuente-texto: 'Inter', sans-serif;
 }
 
@@ -21,6 +21,7 @@ body {
   font-family: var(--fuente-texto);
   background-color: var(--color-fondo-suave);
   color: var(--color-texto);
+  overflow-x: hidden;
 }
 
 h1, h2, h3 {
@@ -32,15 +33,7 @@ p {
   color: var(--color-texto);
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
 img {
   max-width: 100%;
   height: auto;
-}
-
-body {
-  overflow-x: hidden;
 }
