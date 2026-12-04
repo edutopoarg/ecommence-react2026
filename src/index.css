@@ -31,3 +31,16 @@ h1, h2, h3 {
 p {
   color: var(--color-texto);
 }
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+body {
+  overflow-x: hidden;
+}

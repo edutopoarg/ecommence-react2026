@@ -10,6 +10,7 @@
   color: white;
   font-size: 14px;
   margin: 2px 0;
+  overflow-wrap: break-word;
 }
 
 .footer h4 {
